@@ -347,6 +347,21 @@
       const FIREBASE_CONFIG_KEY = "dish-duty-firebase-config-v1";
       const ROOM_KEY = "dish-duty-room-v1";
       const FIREBASE_SDK_VERSION = "13.5.1";
+      // Public Firebase web-app configuration. Access to Firestore data is enforced by Security Rules.
+      const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyANRYrGEBi1czcdessebx-3e1xAddPQX2U",
+        authDomain: "leonid-1abf8.firebaseapp.com",
+        projectId: "leonid-1abf8",
+        storageBucket: "leonid-1abf8.firebasestorage.app",
+        messagingSenderId: "393433474630",
+        appId: "1:393433474630:web:1080b13866e07da4ffcc47",
+        measurementId: "G-2FG2P9JG0Y"
+      };
+      // Pre-fill the same project settings on first launch on every device.
+      if (!localStorage.getItem(FIREBASE_CONFIG_KEY)) {
+        try { localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(DEFAULT_FIREBASE_CONFIG)); }
+        catch (error) { console.warn("Could not save default Firebase config", error); }
+      }
       const LENA = "Лёня";
       const DANYA = "Даня";
       const $ = (id) => document.getElementById(id);
