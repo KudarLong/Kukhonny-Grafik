@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#173b32" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <title>Кто моет посуду?</title>
+  <style>
+    :root {
+      --bg: #eef1ed;
+      --surface: #ffffff;
+      --surface-soft: #f6f8f5;
+      --ink: #182321;
+      --muted: #77837e;
+      --line: #e4e9e4;
+      --green: #2f715d;
+      --green-dark: #173b32;
+      --green-soft: #e8f2ed;
+      --amber: #c8893d;
+      --amber-soft: #fbf1e4;
+      --shadow: 0 18px 50px rgba(31, 48, 41, .08);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 8% 3%, rgba(208, 228, 215, .8), transparent 27rem),
+        var(--bg);
+      min-height: 100vh;
+    }
+    button { font: inherit; cursor: pointer; }
+    .shell { width: min(1120px, calc(100% - 44px)); margin: 0 auto; padding: 30px 0 42px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 15px; background: var(--green-dark); color: #eff8f2; box-shadow: 0 8px 20px rgba(23,59,50,.18); }
+    .brand-mark svg { width: 25px; height: 25px; }
+    .brand-name { font-size: 17px; font-weight: 750; letter-spacing: -.35px; }
+    .brand-sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .top-meta { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+    .local-tag { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.7); border: 1px solid rgba(220,228,221,.9); padding: 8px 11px; border-radius: 999px; }
+    .local-dot { width: 7px; height: 7px; border-radius: 50%; background: #63a77f; box-shadow: 0 0 0 3px rgba(99,167,127,.12); }
+    .today-date { text-transform: capitalize; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .85fr); gap: 18px; }
+    .card { background: var(--surface); border: 1px solid rgba(224,231,225,.9); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .hero { min-height: 360px; padding: 29px 31px 27px; color: #f5faf6; background: linear-gradient(135deg, #214c40 0%, #173b32 55%, #112f29 100%); position: relative; overflow: hidden; }
+    .hero:after { content: ""; position: absolute; width: 310px; height: 310px; border: 1px solid rgba(255,255,255,.08); border-radius: 50%; right: -100px; top: -120px; box-shadow: 0 0 0 28px rgba(255,255,255,.025), 0 0 0 58px rgba(255,255,255,.02); pointer-events: none; }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 1; }
+    .eyebrow { font-size: 11px; font-weight: 750; letter-spacing: 1.35px; text-transform: uppercase; color: #b9d1c3; }
+    .date-pill { padding: 7px 10px; color: #d2e4d8; border: 1px solid rgba(225,243,231,.2); border-radius: 999px; font-size: 12px; background: rgba(255,255,255,.06); }
+    .hero h1 { position: relative; z-index: 1; font-size: clamp(30px, 4vw, 43px); line-height: 1.04; letter-spacing: -1.5px; margin: 36px 0 7px; font-weight: 760; }
+    .hero-person { display: flex; align-items: center; gap: 13px; position: relative; z-index: 1; }
+    .person-avatar { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 17px; color: #16382f; background: #d9eade; font-weight: 800; font-size: 18px; }
+    .hero-person-name { font-size: 20px; font-weight: 720; }
+    .hero-person-caption { font-size: 12px; color: #b9d1c3; margin-top: 3px; }
+    .hero-rule { height: 1px; background: rgba(234,247,238,.16); margin: 23px 0 19px; position: relative; z-index: 1; }
+    .mark-label { color: #c1d8ca; font-size: 12px; margin-bottom: 10px; position: relative; z-index: 1; }
+    .mark-actions { display: flex; flex-wrap: wrap; gap: 10px; position: relative; z-index: 1; }
+    .mark-btn { min-width: 142px; border: 1px solid rgba(232,246,237,.25); background: rgba(255,255,255,.08); color: #f4faf5; border-radius: 12px; padding: 11px 16px; font-size: 13px; font-weight: 700; transition: .18s ease; }
+    .mark-btn:hover { background: rgba(255,255,255,.16); transform: translateY(-1px); }
+    .mark-btn.selected { background: #e0eee4; color: #173b32; border-color: #e0eee4; }
+    .mark-note { min-height: 18px; color: #c8ddd0; font-size: 12px; margin-top: 12px; position: relative; z-index: 1; }
+    .side-stack { display: grid; grid-template-rows: 1fr auto; gap: 18px; }
+    .balance { padding: 24px 25px 21px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .section-title { font-size: 15px; font-weight: 760; letter-spacing: -.2px; }
+    .section-kicker { color: var(--muted); font-size: 11px; }
+    .balance-state { margin-top: 23px; min-height: 94px; display: flex; align-items: center; gap: 14px; }
+    .balance-icon { width: 48px; height: 48px; border-radius: 16px; flex: 0 0 auto; display: grid; place-items: center; background: var(--green-soft); color: var(--green); }
+    .balance-icon svg { width: 23px; height: 23px; }
+    .balance-main { font-size: 21px; font-weight: 780; letter-spacing: -.7px; line-height: 1.15; }
+    .balance-caption { color: var(--muted); font-size: 12px; margin-top: 6px; line-height: 1.45; }
+    .balance-state.neutral .balance-icon { background: #f0f3ef; color: #68766e; }
+    .balance-state.owed .balance-icon { background: var(--amber-soft); color: #a76a22; }
+    .balance-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 13px; }
+    .mini-stat { padding: 13px 14px; background: var(--surface-soft); border: 1px solid #edf0ec; border-radius: 14px; }
+    .mini-number { font-size: 23px; font-weight: 780; letter-spacing: -.6px; }
+    .mini-label { color: var(--muted); font-size: 11px; line-height: 1.35; margin-top: 4px; }
+    .helper { padding: 18px 21px; background: #f9fbf8; box-shadow: none; }
+    .helper-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 760; }
+    .helper-title svg { width: 16px; height: 16px; color: var(--green); }
+    .helper p { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .history-card { grid-column: 1 / -1; padding: 23px 25px 17px; }
+    .history-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 13px; }
+    .history-sub { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .text-btn { border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 750; padding: 7px 0 7px 8px; }
+    .text-btn:hover { color: #194d3e; text-decoration: underline; }
+    .history-list { display: grid; gap: 0; }
+    .history-row { display: grid; grid-template-columns: minmax(135px, .7fr) minmax(180px, 1fr) minmax(160px, .9fr) auto; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid #edf0ed; }
+    .history-date { font-size: 12px; font-weight: 700; }
+    .history-day { font-size: 10px; color: var(--muted); margin-top: 3px; text-transform: capitalize; }
+    .history-assigned { font-size: 12px; color: #66736d; }
+    .history-result { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #6da783; }
+    .status-dot.swap { background: #d59a50; }
+    .history-edit { border: 1px solid var(--line); background: #fff; border-radius: 9px; color: #65736c; padding: 6px 10px; font-size: 11px; }
+    .history-edit:hover { border-color: #bdd4c4; color: var(--green); }
+    .history-editor { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 7px; background: #f7faf7; padding: 10px; border-radius: 11px; margin: -2px 0 5px; }
+    .history-editor span { color: var(--muted); font-size: 11px; margin-right: 4px; }
+    .history-editor button { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font-size: 11px; }
+    .history-editor button:hover { border-color: #a9cbb6; }
+    .history-editor .delete-btn { color: #a45143; margin-left: auto; }
+    .empty-history { color: var(--muted); text-align: center; padding: 30px 10px; font-size: 12px; }
+    .footer { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-top: 17px; padding: 0 4px; }
+    .footer-note { color: #89948e; font-size: 11px; }
+    .footer-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .footer-actions button { border: 0; background: transparent; color: #6f7d75; font-size: 11px; padding: 5px 0; }
+    .footer-actions button:hover { color: var(--green); }
+    .setup-wrap { max-width: 690px; margin: 50px auto 0; }
+    .setup-card { padding: 38px; text-align: center; }
+    .setup-icon { width: 68px; height: 68px; border-radius: 22px; display: grid; place-items: center; background: var(--green-soft); color: var(--green); margin: 0 auto 21px; }
+    .setup-icon svg { width: 34px; height: 34px; }
+    .setup-card h1 { font-size: 29px; letter-spacing: -.9px; margin: 0; }
+    .setup-card p { max-width: 460px; margin: 11px auto 25px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .choice-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 750; color: #8a9690; margin-bottom: 10px; }
+    .choice-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+    .choice-btn { min-width: 145px; padding: 13px 20px; border: 1px solid var(--line); background: #fff; border-radius: 13px; color: var(--ink); font-weight: 750; }
+    .choice-btn.active { border-color: #70a88a; background: var(--green-soft); color: var(--green-dark); box-shadow: inset 0 0 0 1px #70a88a; }
+    .primary-btn { border: 0; border-radius: 12px; padding: 13px 22px; background: var(--green); color: white; font-weight: 750; font-size: 13px; box-shadow: 0 7px 16px rgba(47,113,93,.18); }
+    .primary-btn:hover { background: #245d4b; transform: translateY(-1px); }
+    .setup-foot { margin-top: 16px; font-size: 11px; color: #9aa49e; }
+    dialog { border: 1px solid var(--line); border-radius: 19px; padding: 0; width: min(440px, calc(100% - 30px)); color: var(--ink); box-shadow: 0 25px 80px rgba(12,25,19,.25); }
+    dialog::backdrop { background: rgba(14,27,22,.48); backdrop-filter: blur(3px); }
+    .dialog-inner { padding: 25px; }
+    .dialog-title { font-size: 18px; font-weight: 780; letter-spacing: -.4px; }
+    .dialog-copy { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 8px 0 21px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
+    .secondary-btn { border: 1px solid var(--line); background: white; border-radius: 11px; padding: 11px 16px; font-size: 12px; color: #5f6c65; font-weight: 700; }
+
+    #syncDialog { max-height: calc(100vh - 24px); overflow-y: auto; }
+    .sync-btn { color: var(--green) !important; font-weight: 800 !important; }
+    .sync-status { display:flex; align-items:flex-start; gap:9px; padding:11px 12px; border-radius:12px; background:#f2f6f2; color:#526259; font-size:12px; line-height:1.45; margin:12px 0 17px; }
+    .sync-status::before { content:""; flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:#d39a4e; margin-top:4px; }
+    .sync-status.online::before { background:#55a174; }
+    .sync-status.error::before { background:#c45e4e; }
+    .sync-label { display:block; font-size:11px; color:#6e7b73; font-weight:750; margin:13px 0 6px; }
+    .sync-input, .sync-textarea { width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 11px; color:var(--ink); background:#fff; font:inherit; font-size:12px; outline:none; }
+    .sync-textarea { min-height:100px; resize:vertical; font-family:ui-monospace,Consolas,monospace; font-size:11px; line-height:1.45; }
+    .sync-input:focus, .sync-textarea:focus { border-color:#80b094; box-shadow:0 0 0 3px rgba(78,145,105,.1); }
+    .sync-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .sync-actions button { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fff; color:var(--ink); font-size:12px; font-weight:700; }
+    .sync-actions .primary-btn { color:#fff; border:0; }
+    .sync-separator { border-top:1px solid var(--line); margin:19px 0 14px; }
+    .sync-code-box { background:#f5f8f4; border:1px dashed #a9c4b1; border-radius:12px; padding:12px; margin-top:13px; }
+    .sync-code { font-family:ui-monospace,Consolas,monospace; font-size:12px; font-weight:800; overflow-wrap:anywhere; margin:6px 0 9px; color:#244d3d; }
+    .sync-small { color:var(--muted); font-size:11px; line-height:1.5; margin-top:7px; }
+    .sync-room-pill { display:none; }
+    .sync-room-pill.visible { display:inline-flex; }
+    @media(max-width:600px) { .sync-actions button { flex:1 1 auto; } .sync-textarea { min-height:120px; } }
+    .hidden { display: none !important; }
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+      .side-stack { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .history-card { grid-column: auto; }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 26px, 520px); padding-top: 18px; }
+      .topbar { align-items: flex-start; margin-bottom: 18px; }
+      .top-meta { flex-direction: column; align-items: flex-end; gap: 6px; }
+      .today-date { font-size: 11px; }
+      .local-tag { font-size: 10px; padding: 6px 8px; }
+      .hero { padding: 23px 21px; min-height: 350px; }
+      .hero h1 { margin-top: 31px; }
+      .side-stack { grid-template-columns: 1fr; }
+      .history-card { padding: 20px 18px 14px; }
+      .history-row { grid-template-columns: 1fr 1fr; gap: 7px; }
+      .history-result { justify-self: start; }
+      .history-edit { justify-self: end; }
+      .footer { align-items: flex-start; flex-direction: column; }
+      .setup-wrap { margin-top: 24px; }
+      .setup-card { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M5 12a7 7 0 0 0 14 0"/><path d="M7 5.5c1.2 1 1.2 2 0 3M12 4c1.2 1 1.2 2 0 3M17 5.5c1.2 1 1.2 2 0 3"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Кухонный график</div>
+          <div class="brand-sub">Посуда без споров и забытых очередей</div>
+        </div>
+      </div>
+      <div class="top-meta">
+        <div class="today-date" id="headerDate"></div>
+        <div class="local-tag" id="connectionTag"><span class="local-dot"></span> Локальное сохранение</div>
+      </div>
+    </header>
+
+    <main>
+      <section id="setupView" class="setup-wrap hidden">
+        <div class="card setup-card">
+          <div class="setup-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M5 12a7 7 0 0 0 14 0"/><path d="M7 5.5c1.2 1 1.2 2 0 3M12 4c1.2 1 1.2 2 0 3M17 5.5c1.2 1 1.2 2 0 3"/></svg></div>
+          <h1>Кто сегодня начинает?</h1>
+          <p>Выберите, чья очередь мыть посуду сегодня. Дальше приложение будет автоматически чередовать Лёню и Даню каждый календарный день.</p>
+          <div class="choice-label">Сегодня по графику моет</div>
+          <div class="choice-row">
+            <button class="choice-btn active" data-setup-person="Лёня">Лёня</button>
+            <button class="choice-btn" data-setup-person="Даня">Даня</button>
+          </div>
+          <button id="startBtn" class="primary-btn">Запустить график</button>
+          <div style="margin-top:10px"><button id="setupSyncBtn" class="secondary-btn">Подключиться к общему графику</button></div>
+          <div class="setup-foot">Выбор можно будет изменить в настройках. Если график уже создан на другом устройстве, подключитесь к нему выше.</div>
+        </div>
+      </section>
+
+      <section id="appView" class="hidden">
+        <div class="grid">
+          <section class="card hero">
+            <div class="hero-top">
+              <div class="eyebrow">Очередь на сегодня</div>
+              <div class="date-pill" id="heroDate"></div>
+            </div>
+            <h1>Сегодня моет</h1>
+            <div class="hero-person">
+              <div class="person-avatar" id="assignedInitial">Л</div>
+              <div>
+                <div class="hero-person-name" id="assignedName">Лёня</div>
+                <div class="hero-person-caption">по очереди сегодня</div>
+              </div>
+            </div>
+            <div class="hero-rule"></div>
+            <div class="mark-label" id="markLabel">Кто в итоге вымыл посуду?</div>
+            <div class="mark-actions">
+              <button class="mark-btn" data-washed="Лёня">Лёня помыл</button>
+              <button class="mark-btn" data-washed="Даня">Даня помыл</button>
+            </div>
+            <div class="mark-note" id="markNote" aria-live="polite">После отметки приложение обновит баланс подмен.</div>
+          </section>
+
+          <div class="side-stack">
+            <section class="card balance">
+              <div class="section-head">
+                <div class="section-title">Баланс подмен</div>
+                <div class="section-kicker">за всё время</div>
+              </div>
+              <div class="balance-state neutral" id="balanceState">
+                <div class="balance-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/><path d="M20 7l-3 3M4 17l3-3"/></svg></div>
+                <div>
+                  <div class="balance-main" id="balanceMain">Никто никому</div>
+                  <div class="balance-caption" id="balanceCaption">Пока всё поровну. Подмены будут учитываться автоматически.</div>
+                </div>
+              </div>
+              <div class="balance-stats">
+                <div class="mini-stat">
+                  <div class="mini-number" id="lenaCoverCount">0</div>
+                  <div class="mini-label">раз Лёня мыл вместо Дани</div>
+                </div>
+                <div class="mini-stat">
+                  <div class="mini-number" id="danyaCoverCount">0</div>
+                  <div class="mini-label">раз Даня мыл вместо Лёни</div>
+                </div>
+              </div>
+            </section>
+            <section class="card helper">
+              <div class="helper-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>Как считается долг</div>
+              <p>Если вместо назначенного человека моет другой, назначенный получает долг в 1 день. Встречная подмена погашает долг. Обычная мойка в свою очередь баланс не меняет.</p>
+            </section>
+          </div>
+
+          <section class="card history-card">
+            <div class="history-head">
+              <div>
+                <div class="section-title">История отметок</div>
+                <div class="history-sub">Кто был назначен и кто действительно помыл</div>
+              </div>
+              <button class="text-btn" id="historyToggle">Вся история</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </section>
+        </div>
+        <footer class="footer">
+          <div class="footer-note">График чередуется автоматически каждый день, даже если приложение было закрыто.</div>
+          <div class="footer-actions">
+            <button id="syncBtn" class="sync-btn">Общая синхронизация</button>
+            <button id="settingsBtn">Настроить очередь</button>
+            <button id="exportBtn">Скачать резервную копию</button>
+            <button id="importBtn">Загрузить копию</button>
+            <button id="resetBtn">Сбросить всё</button>
+            <input type="file" id="importFile" accept="application/json,.json" class="hidden" />
+          </div>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="settingsDialog">
+    <div class="dialog-inner">
+      <div class="dialog-title">Настроить очередь</div>
+      <p class="dialog-copy">Выберите, кто должен мыть сегодня. С сегодняшнего дня график пойдёт по очереди. Уже сохранённая история и баланс не изменятся.</p>
+      <div class="choice-label">Сегодня по графику моет</div>
+      <div class="choice-row">
+        <button class="choice-btn active" data-settings-person="Лёня">Лёня</button>
+        <button class="choice-btn" data-settings-person="Даня">Даня</button>
+      </div>
+      <div class="dialog-actions">
+        <button class="secondary-btn" id="cancelSettings">Отмена</button>
+        <button class="primary-btn" id="saveSettings">Сохранить</button>
+      </div>
+    </div>
+  </dialog>
+
+
+  <dialog id="syncDialog">
+    <div class="dialog-inner">
+      <div class="dialog-title">Общая синхронизация</div>
+      <p class="dialog-copy">Подключите приложение к Firebase один раз, затем создайте общий график и отправьте код брату. На каждом устройстве нужно использовать ту же конфигурацию Firebase.</p>
+      <div id="syncStatus" class="sync-status">Не подключено. Сначала добавьте конфигурацию Firebase.</div>
+      <label class="sync-label" for="firebaseConfigInput">Конфигурация веб-приложения Firebase</label>
+      <textarea id="firebaseConfigInput" class="sync-textarea" placeholder='Вставьте объект firebaseConfig из Firebase Console, например: { apiKey: "...", authDomain: "...", projectId: "...", appId: "...", messagingSenderId: "..." }'></textarea>
+      <div class="sync-actions">
+        <button id="saveFirebaseConfig" class="primary-btn">Сохранить конфигурацию</button>
+      </div>
+      <div class="sync-small">Конфигурация веб-приложения не является паролем. Доступ к данным защищается правилами Firestore и секретным кодом общего графика.</div>
+      <div class="sync-separator"></div>
+      <div class="section-title">Создать общий график</div>
+      <div class="sync-small">Создаёт отдельную общую комнату с текущей очередью и историей на этом устройстве.</div>
+      <div class="sync-actions"><button id="createRoomBtn" class="primary-btn">Создать код приглашения</button></div>
+      <div id="roomInfo" class="sync-code-box hidden">
+        <div class="sync-small">Код общего графика. Передайте его брату — он подключится к той же истории.</div>
+        <div id="roomCodeText" class="sync-code"></div>
+        <div class="sync-actions"><button id="copyRoomCode">Скопировать код</button><button id="disconnectSync">Отключить это устройство</button></div>
+      </div>
+      <div class="sync-separator"></div>
+      <div class="section-title">Подключиться к графику</div>
+      <label class="sync-label" for="joinCodeInput">Код, который прислал второй участник</label>
+      <input id="joinCodeInput" class="sync-input" autocomplete="off" placeholder="Вставьте код приглашения" />
+      <div class="sync-actions"><button id="joinRoomBtn" class="primary-btn">Подключиться</button></div>
+      <div class="dialog-actions"><button class="secondary-btn" id="closeSyncDialog">Закрыть</button></div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "dish-duty-lena-danya-v1";
+      const FIREBASE_CONFIG_KEY = "dish-duty-firebase-config-v1";
+      const ROOM_KEY = "dish-duty-room-v1";
+      const FIREBASE_SDK_VERSION = "13.5.1";
+      const LENA = "Лёня";
+      const DANYA = "Даня";
+      const $ = (id) => document.getElementById(id);
+      let data = loadData();
+      let setupPerson = LENA;
+      let settingsPerson = LENA;
+      let editingDate = null;
+      let showAllHistory = false;
+      let lastRenderedDay = todayKey();
+      const sync = { app: null, auth: null, db: null, user: null, roomId: localStorage.getItem(ROOM_KEY) || null, unsubMeta: null, unsubRecords: null, api: null };
+
+      function other(person) { return person === LENA ? DANYA : LENA; }
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function parseDay(key) {
+        const [y, m, d] = key.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function dayDiff(fromKey, toKey) {
+        const [fy, fm, fd] = fromKey.split("-").map(Number);
+        const [ty, tm, td] = toKey.split("-").map(Number);
+        return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86400000);
+      }
+      function pluralDays(count) {
+        const n = Math.abs(count) % 100;
+        const last = n % 10;
+        if (n > 10 && n < 20) return `${count} дней`;
+        if (last === 1) return `${count} день`;
+        if (last >= 2 && last <= 4) return `${count} дня`;
+        return `${count} дней`;
+      }
+      function dateLong(key) {
+        return new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(parseDay(key));
+      }
+      function dateShort(key) {
+        return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" }).format(parseDay(key));
+      }
+      function dayName(key) {
+        return new Intl.DateTimeFormat("ru-RU", { weekday: "long" }).format(parseDay(key));
+      }
+      function isValidDateKey(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const d = parseDay(value);
+        return !Number.isNaN(d.getTime()) && d.getFullYear() === Number(value.slice(0, 4)) && d.getMonth() + 1 === Number(value.slice(5, 7)) && d.getDate() === Number(value.slice(8, 10));
+      }
+      function validateData(value) {
+        if (!value || typeof value !== "object" || !isValidDateKey(value.anchorDate) || ![LENA, DANYA].includes(value.anchorPerson) || !value.records || typeof value.records !== "object") return null;
+        const records = {};
+        for (const [key, record] of Object.entries(value.records)) {
+          if (!isValidDateKey(key) || !record || ![LENA, DANYA].includes(record.assigned) || ![LENA, DANYA].includes(record.washedBy)) continue;
+          records[key] = { assigned: record.assigned, washedBy: record.washedBy };
+        }
+        return { version: 1, anchorDate: value.anchorDate, anchorPerson: value.anchorPerson, records };
+      }
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? validateData(JSON.parse(raw)) : null;
+        } catch (error) { return null; }
+      }
+      function saveData() {
+        try {
+          if (data) localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          else localStorage.removeItem(STORAGE_KEY);
+        } catch (error) { console.warn("Local save failed", error); }
+      }
+      function assignedFor(key) {
+        const offset = dayDiff(data.anchorDate, key);
+        const even = ((offset % 2) + 2) % 2 === 0;
+        return even ? data.anchorPerson : other(data.anchorPerson);
+      }
+      function getBalance() {
+        let net = 0;
+        let lenaCovered = 0;
+        let danyaCovered = 0;
+        for (const record of Object.values(data.records)) {
+          if (record.assigned === LENA && record.washedBy === DANYA) { net += 1; danyaCovered += 1; }
+          else if (record.assigned === DANYA && record.washedBy === LENA) { net -= 1; lenaCovered += 1; }
+        }
+        return { net, lenaCovered, danyaCovered };
+      }
+      function setChoiceButtons(selector, activePerson, dataAttribute) {
+        document.querySelectorAll(selector).forEach((button) => button.classList.toggle("active", button.dataset[dataAttribute] === activePerson));
+      }
+      function setSyncStatus(message, kind = "") {
+        const el = $("syncStatus");
+        if (el) { el.textContent = message; el.className = `sync-status ${kind}`.trim(); }
+        const tag = $("connectionTag");
+        if (tag) tag.innerHTML = `<span class="local-dot"></span> ${sync.roomId ? "Общая синхронизация" : "Локальное сохранение"}`;
+      }
+      function render() {
+        const day = todayKey();
+        lastRenderedDay = day;
+        $("headerDate").textContent = dateLong(day);
+        const setup = !data;
+        $("setupView").classList.toggle("hidden", !setup);
+        $("appView").classList.toggle("hidden", setup);
+        if (setup) { setChoiceButtons("[data-setup-person]", setupPerson, "setupPerson"); return; }
+        const assigned = assignedFor(day);
+        const todayRecord = data.records[day];
+        $("heroDate").textContent = dateShort(day);
+        $("assignedName").textContent = assigned;
+        $("assignedInitial").textContent = assigned === LENA ? "Л" : "Д";
+        $("markLabel").textContent = todayRecord ? "Отметка за сегодня (можно изменить)" : "Кто в итоге вымыл посуду?";
+        document.querySelectorAll("[data-washed]").forEach((button) => button.classList.toggle("selected", !!todayRecord && button.dataset.washed === todayRecord.washedBy));
+        if (!todayRecord) $("markNote").textContent = "После отметки приложение обновит баланс подмен.";
+        else if (todayRecord.assigned === todayRecord.washedBy) $("markNote").textContent = `${todayRecord.washedBy} закрыл свою очередь. Баланс подмен не изменился.`;
+        else $("markNote").textContent = `${todayRecord.washedBy} подменил ${todayRecord.assigned}. Подмена учтена в балансе.`;
+        renderBalance();
+        renderHistory();
+      }
+      function renderBalance() {
+        const { net, lenaCovered, danyaCovered } = getBalance();
+        const state = $("balanceState");
+        state.classList.remove("neutral", "owed");
+        if (net === 0) {
+          state.classList.add("neutral");
+          $("balanceMain").textContent = "Никто никому";
+          $("balanceCaption").textContent = "Пока всё поровну. Подмены взаимно компенсировались.";
+        } else if (net > 0) {
+          state.classList.add("owed");
+          $("balanceMain").textContent = `Лёня должен Дане: ${net}`;
+          $("balanceCaption").textContent = `${pluralDays(net)} в пользу Дани. Встречная подмена уменьшит долг.`;
+        } else {
+          state.classList.add("owed");
+          $("balanceMain").textContent = `Даня должен Лёне: ${Math.abs(net)}`;
+          $("balanceCaption").textContent = `${pluralDays(Math.abs(net))} в пользу Лёни. Встречная подмена уменьшит долг.`;
+        }
+        $("lenaCoverCount").textContent = lenaCovered;
+        $("danyaCoverCount").textContent = danyaCovered;
+      }
+      function renderHistory() {
+        const list = $("historyList");
+        const entries = Object.entries(data.records).sort((a, b) => b[0].localeCompare(a[0]));
+        const shown = showAllHistory ? entries : entries.slice(0, 7);
+        $("historyToggle").classList.toggle("hidden", entries.length <= 7);
+        $("historyToggle").textContent = showAllHistory ? "Свернуть" : "Вся история";
+        if (!entries.length) { list.innerHTML = '<div class="empty-history">Пока нет отметок. После первой мойки она появится здесь.</div>'; return; }
+        list.innerHTML = shown.map(([key, record]) => {
+          const isSwap = record.assigned !== record.washedBy;
+          const isEditing = editingDate === key;
+          const resultText = isSwap ? (record.washedBy === LENA ? "Лёня подменил Даню" : "Даня подменил Лёню") : `${record.washedBy} помыл по очереди`;
+          const editor = isEditing ? `<div class="history-editor"><span>Кто помыл?</span><button data-edit-washed="${LENA}" data-date="${key}">Лёня</button><button data-edit-washed="${DANYA}" data-date="${key}">Даня</button><button class="delete-btn" data-delete-date="${key}">Удалить отметку</button></div>` : "";
+          return `<div class="history-row"><div><div class="history-date">${dateShort(key)}</div><div class="history-day">${dayName(key)}</div></div><div class="history-assigned">По графику: <strong>${record.assigned}</strong></div><div class="history-result"><span class="status-dot${isSwap ? " swap" : ""}"></span>${resultText}</div><button class="history-edit" data-edit-date="${key}">${isEditing ? "Закрыть" : "Изменить"}</button>${editor}</div>`;
+        }).join("");
+      }
+      function startApp() {
+        data = { version: 1, anchorDate: todayKey(), anchorPerson: setupPerson, records: {} };
+        saveData(); render();
+        syncMetaWrite({ setupComplete: true, anchorDate: data.anchorDate, anchorPerson: data.anchorPerson });
+      }
+      function markWashed(person) {
+        const key = todayKey();
+        data.records[key] = { assigned: assignedFor(key), washedBy: person };
+        saveData(); render(); syncRecordWrite(key, data.records[key]);
+      }
+      function setHistoryWashed(key, person) {
+        const existing = data.records[key];
+        if (!existing) return;
+        data.records[key] = { assigned: existing.assigned, washedBy: person };
+        editingDate = null; saveData(); render(); syncRecordWrite(key, data.records[key]);
+      }
+      function openSettings() {
+        settingsPerson = assignedFor(todayKey());
+        setChoiceButtons("[data-settings-person]", settingsPerson, "settingsPerson");
+        $("settingsDialog").showModal();
+      }
+      function saveSettings() {
+        data.anchorDate = todayKey(); data.anchorPerson = settingsPerson;
+        if (data.records[data.anchorDate]) data.records[data.anchorDate].assigned = settingsPerson;
+        saveData(); syncMetaWrite({ setupComplete: true, anchorDate: data.anchorDate, anchorPerson: data.anchorPerson });
+        if (data.records[data.anchorDate]) syncRecordWrite(data.anchorDate, data.records[data.anchorDate]);
+        $("settingsDialog").close(); render();
+      }
+      function exportBackup() {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
+        anchor.href = url; anchor.download = `кухонный-график-${todayKey()}.json`;
+        document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+      }
+      function importBackup(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const imported = validateData(JSON.parse(String(reader.result)));
+            if (!imported) throw new Error("invalid backup");
+            if (!confirm("Загрузить эту копию? Текущая история и настройки будут заменены на всех подключённых устройствах.")) return;
+            data = imported; saveData(); editingDate = null; showAllHistory = false; render();
+            await syncReplaceAll();
+          } catch (error) { alert("Не удалось загрузить файл или синхронизировать его. Проверьте резервную копию и соединение."); }
+          finally { $("importFile").value = ""; }
+        };
+        reader.onerror = () => alert("Не удалось прочитать файл."); reader.readAsText(file);
+      }
+
+      function parseFirebaseConfig(raw) {
+        const text = String(raw || "").trim();
+        const first = text.indexOf("{"); const last = text.lastIndexOf("}");
+        if (first < 0 || last <= first) throw new Error("Не найден объект конфигурации. Скопируйте блок firebaseConfig из настроек веб-приложения.");
+        let objectText = text.slice(first, last + 1);
+        objectText = objectText.replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":').replace(/,\s*}/g, "}");
+        const cfg = JSON.parse(objectText);
+        const required = ["apiKey", "authDomain", "projectId", "appId", "messagingSenderId"];
+        const missing = required.filter((key) => !cfg[key]);
+        if (missing.length) throw new Error(`В конфигурации не хватает полей: ${missing.join(", ")}`);
+        return cfg;
+      }
+      async function ensureFirebase() {
+        if (sync.db && sync.user) return;
+        const raw = localStorage.getItem(FIREBASE_CONFIG_KEY);
+        if (!raw) throw new Error("Сначала добавьте конфигурацию Firebase. Инструкция находится в архиве приложения.");
+        if (location.protocol === "file:") throw new Error("Для облачной синхронизации приложение нужно открыть с HTTPS-адреса. Локальный HTML-файл работает только автономно.");
+        const config = JSON.parse(raw);
+        setSyncStatus("Подключение к Firebase…");
+        const [appSdk, authSdk, fs] = await Promise.all([
+          import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-app.js`),
+          import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-auth.js`),
+          import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-firestore.js`)
+        ]);
+        const app = appSdk.initializeApp(config);
+        const auth = authSdk.getAuth(app);
+        try { await authSdk.setPersistence(auth, authSdk.browserLocalPersistence); } catch (error) { /* anonymous auth can still work in restricted browsers */ }
+        const credential = auth.currentUser ? { user: auth.currentUser } : await authSdk.signInAnonymously(auth);
+        sync.app = app; sync.auth = auth; sync.user = credential.user; sync.db = fs.getFirestore(app);
+        sync.api = { ...fs, ...authSdk };
+      }
+      function makeRoomCode() {
+        const bytes = new Uint8Array(16); crypto.getRandomValues(bytes);
+        let binary = ""; bytes.forEach((b) => binary += String.fromCharCode(b));
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+      function roomRef(roomId = sync.roomId) { return sync.api.doc(sync.db, "homes", roomId); }
+      function recordsRef(roomId = sync.roomId) { return sync.api.collection(sync.db, "homes", roomId, "records"); }
+      async function createRoom() {
+        if (!data) { alert("Сначала запустите график и выберите, кто начинает."); return; }
+        try {
+          await ensureFirebase();
+          const roomId = makeRoomCode();
+          await sync.api.setDoc(roomRef(roomId), {
+            members: [sync.user.uid], anchorDate: data.anchorDate, anchorPerson: data.anchorPerson,
+            setupComplete: true, createdAt: Date.now(), updatedAt: Date.now()
+          });
+          localStorage.setItem(ROOM_KEY, roomId);
+          await subscribeRoom(roomId);
+          $("roomCodeText").textContent = roomId; $("roomInfo").classList.remove("hidden");
+          setSyncStatus("Общий график создан. Передайте код второму участнику.", "online");
+          await syncReplaceAll();
+        } catch (error) { console.error(error); setSyncStatus(error.message || "Не удалось создать общий график.", "error"); }
+      }
+      async function joinRoom() {
+        const roomId = $("joinCodeInput").value.trim();
+        if (!/^[A-Za-z0-9_-]{20,40}$/.test(roomId)) { setSyncStatus("Проверьте код приглашения. Он должен содержать 20–40 символов.", "error"); return; }
+        try {
+          await ensureFirebase();
+          const ref = roomRef(roomId);
+          await sync.api.runTransaction(sync.db, async (transaction) => {
+            const snap = await transaction.get(ref);
+            if (!snap.exists()) throw new Error("Общий график с таким кодом не найден.");
+            const members = Array.isArray(snap.data().members) ? snap.data().members : [];
+            if (!members.includes(sync.user.uid)) {
+              if (members.length >= 8) throw new Error("К этому графику уже подключено слишком много устройств.");
+              transaction.update(ref, { members: [...members, sync.user.uid], updatedAt: Date.now() });
+            }
+          });
+          localStorage.setItem(ROOM_KEY, roomId);
+          await subscribeRoom(roomId);
+          $("roomCodeText").textContent = roomId; $("roomInfo").classList.remove("hidden");
+          $("joinCodeInput").value = "";
+          setSyncStatus("Подключено. История и отметки синхронизируются между устройствами.", "online");
+        } catch (error) { console.error(error); setSyncStatus(error.message || "Не удалось подключиться. Проверьте код и настройки Firebase.", "error"); }
+      }
+      async function subscribeRoom(roomId) {
+        if (sync.unsubMeta) sync.unsubMeta(); if (sync.unsubRecords) sync.unsubRecords();
+        sync.roomId = roomId;
+        const meta = roomRef(roomId);
+        sync.unsubMeta = sync.api.onSnapshot(meta, (snap) => {
+          if (!snap.exists()) { setSyncStatus("Общий график не найден.", "error"); return; }
+          const remote = snap.data();
+          if (remote.setupComplete === false) {
+            data = null; saveData(); render(); setSyncStatus("График сброшен. Настройте его заново на любом устройстве.", "online"); return;
+          }
+          if (!isValidDateKey(remote.anchorDate) || ![LENA, DANYA].includes(remote.anchorPerson)) return;
+          if (!data) data = { version: 1, anchorDate: remote.anchorDate, anchorPerson: remote.anchorPerson, records: {} };
+          data.anchorDate = remote.anchorDate; data.anchorPerson = remote.anchorPerson; saveData(); render();
+          if (!sync.unsubRecords) {
+            sync.unsubRecords = sync.api.onSnapshot(recordsRef(roomId), (recordsSnap) => {
+              if (!data) return;
+              const next = {};
+              recordsSnap.forEach((docSnap) => {
+                const key = docSnap.id; const record = docSnap.data();
+                if (isValidDateKey(key) && record && [LENA, DANYA].includes(record.assigned) && [LENA, DANYA].includes(record.washedBy)) next[key] = { assigned: record.assigned, washedBy: record.washedBy };
+              });
+              data.records = next; saveData(); render();
+              setSyncStatus("Подключено. Изменения синхронизируются между устройствами.", "online");
+            }, (error) => { console.error(error); setSyncStatus("Потеряно соединение с облачной историей: " + error.message, "error"); });
+          }
+          $("roomCodeText").textContent = roomId; $("roomInfo").classList.remove("hidden");
+          setSyncStatus("Подключено. Изменения синхронизируются между устройствами.", "online");
+        }, (error) => { console.error(error); setSyncStatus("Ошибка синхронизации: " + error.message, "error"); });
+      }
+      function syncMetaWrite(fields) {
+        if (!sync.db || !sync.roomId) return;
+        sync.api.setDoc(roomRef(), { ...fields, updatedAt: Date.now() }, { merge: true }).catch((error) => { console.error(error); setSyncStatus("Не удалось сохранить настройки в облаке: " + error.message, "error"); });
+      }
+      function syncRecordWrite(key, record) {
+        if (!sync.db || !sync.roomId) return;
+        sync.api.setDoc(sync.api.doc(sync.db, "homes", sync.roomId, "records", key), record).catch((error) => { console.error(error); setSyncStatus("Не удалось синхронизировать отметку: " + error.message, "error"); });
+      }
+      function syncRecordDelete(key) {
+        if (!sync.db || !sync.roomId) return;
+        sync.api.deleteDoc(sync.api.doc(sync.db, "homes", sync.roomId, "records", key)).catch((error) => { console.error(error); setSyncStatus("Не удалось удалить отметку в облаке: " + error.message, "error"); });
+      }
+      async function syncReplaceAll() {
+        if (!sync.db || !sync.roomId || !data) return;
+        const snapshots = await sync.api.getDocs(recordsRef());
+        const operations = [];
+        snapshots.forEach((item) => operations.push({ type: "delete", ref: item.ref }));
+        Object.entries(data.records).forEach(([key, record]) => operations.push({ type: "set", ref: sync.api.doc(sync.db, "homes", sync.roomId, "records", key), value: record }));
+        for (let i = 0; i < operations.length; i += 450) {
+          const batch = sync.api.writeBatch(sync.db);
+          operations.slice(i, i + 450).forEach((op) => op.type === "delete" ? batch.delete(op.ref) : batch.set(op.ref, op.value));
+          await batch.commit();
+        }
+        await sync.api.setDoc(roomRef(), { setupComplete: true, anchorDate: data.anchorDate, anchorPerson: data.anchorPerson, updatedAt: Date.now() }, { merge: true });
+      }
+      async function disconnectSync() {
+        if (sync.unsubMeta) sync.unsubMeta(); if (sync.unsubRecords) sync.unsubRecords();
+        sync.unsubMeta = null; sync.unsubRecords = null; sync.roomId = null;
+        localStorage.removeItem(ROOM_KEY); $("roomInfo").classList.add("hidden");
+        setSyncStatus("Это устройство отключено от общего графика. Локальная копия сохранена.");
+      }
+      async function resetEverything() {
+        if (!confirm("Сбросить график, историю и баланс на всех подключённых устройствах? Это действие нельзя отменить. Перед сбросом можно скачать резервную копию.")) return;
+        if (sync.db && sync.roomId) {
+          try {
+            const snap = await sync.api.getDocs(recordsRef());
+            const batch = sync.api.writeBatch(sync.db); snap.forEach((item) => batch.delete(item.ref)); await batch.commit();
+            await sync.api.setDoc(roomRef(), { setupComplete: false, anchorDate: null, anchorPerson: null, updatedAt: Date.now() }, { merge: true });
+          } catch (error) { alert("Не удалось выполнить сброс на всех устройствах: " + error.message); return; }
+        }
+        localStorage.removeItem(STORAGE_KEY); data = null; setupPerson = LENA; showAllHistory = false; editingDate = null; render();
+      }
+      function openSyncDialog() {
+        const saved = localStorage.getItem(FIREBASE_CONFIG_KEY);
+        if (saved) $("firebaseConfigInput").value = JSON.stringify(JSON.parse(saved), null, 2);
+        else $("firebaseConfigInput").value = "";
+        if (sync.roomId) {
+          $("roomCodeText").textContent = sync.roomId; $("roomInfo").classList.remove("hidden");
+          setSyncStatus("Код общего графика сохранён на этом устройстве.", "online");
+        } else setSyncStatus(saved ? "Конфигурация Firebase сохранена. Создайте новый график или введите код приглашения." : "Не подключено. Сначала добавьте конфигурацию Firebase.");
+        $("syncDialog").showModal();
+      }
+      async function restoreSync() {
+        if (!sync.roomId || !localStorage.getItem(FIREBASE_CONFIG_KEY)) return;
+        try { await ensureFirebase(); await subscribeRoom(sync.roomId); }
+        catch (error) { console.warn("Cloud sync restore skipped", error); setSyncStatus(error.message || "Не удалось восстановить синхронизацию.", "error"); }
+      }
+
+      document.querySelectorAll("[data-setup-person]").forEach((button) => button.addEventListener("click", () => { setupPerson = button.dataset.setupPerson; setChoiceButtons("[data-setup-person]", setupPerson, "setupPerson"); }));
+      $("startBtn").addEventListener("click", startApp);
+      document.querySelectorAll("[data-washed]").forEach((button) => button.addEventListener("click", () => markWashed(button.dataset.washed)));
+      $("historyList").addEventListener("click", (event) => {
+        const edit = event.target.closest("[data-edit-date]"); const setWashed = event.target.closest("[data-edit-washed]"); const remove = event.target.closest("[data-delete-date]");
+        if (edit) { editingDate = editingDate === edit.dataset.editDate ? null : edit.dataset.editDate; renderHistory(); }
+        else if (setWashed) setHistoryWashed(setWashed.dataset.date, setWashed.dataset.editWashed);
+        else if (remove) {
+          const key = remove.dataset.deleteDate;
+          if (confirm(`Удалить отметку за ${dateShort(key)}? Баланс будет пересчитан на всех устройствах.`)) { delete data.records[key]; editingDate = null; saveData(); render(); syncRecordDelete(key); }
+        }
+      });
+      $("historyToggle").addEventListener("click", () => { showAllHistory = !showAllHistory; renderHistory(); });
+      $("settingsBtn").addEventListener("click", openSettings);
+      document.querySelectorAll("[data-settings-person]").forEach((button) => button.addEventListener("click", () => { settingsPerson = button.dataset.settingsPerson; setChoiceButtons("[data-settings-person]", settingsPerson, "settingsPerson"); }));
+      $("cancelSettings").addEventListener("click", () => $("settingsDialog").close());
+      $("saveSettings").addEventListener("click", saveSettings);
+      $("exportBtn").addEventListener("click", exportBackup);
+      $("importBtn").addEventListener("click", () => $("importFile").click());
+      $("importFile").addEventListener("change", (event) => importBackup(event.target.files[0]));
+      $("resetBtn").addEventListener("click", resetEverything);
+      $("syncBtn").addEventListener("click", openSyncDialog);
+      $("setupSyncBtn").addEventListener("click", openSyncDialog);
+      $("closeSyncDialog").addEventListener("click", () => $("syncDialog").close());
+      $("saveFirebaseConfig").addEventListener("click", () => {
+        try {
+          if (sync.db) throw new Error("Конфигурацию уже использует активное соединение. Отключите устройство и перезагрузите страницу перед заменой.");
+          const cfg = parseFirebaseConfig($("firebaseConfigInput").value);
+          localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(cfg));
+          setSyncStatus("Конфигурация сохранена на этом устройстве. Теперь можно создать или подключить общий график.", "online");
+        } catch (error) { setSyncStatus(error.message, "error"); }
+      });
+      $("createRoomBtn").addEventListener("click", createRoom);
+      $("joinRoomBtn").addEventListener("click", joinRoom);
+      $("copyRoomCode").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(sync.roomId || $("roomCodeText").textContent); setSyncStatus("Код скопирован. Отправьте его брату.", "online"); }
+        catch (error) { prompt("Скопируйте код приглашения:", sync.roomId || $("roomCodeText").textContent); }
+      });
+      $("disconnectSync").addEventListener("click", disconnectSync);
+
+      render();
+      restoreSync();
+      if ("serviceWorker" in navigator && location.protocol !== "file:") window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch((error) => console.warn("Service worker registration failed", error)));
+      // Обновляем дату, если приложение оставили открытым через полночь.
+      setInterval(() => { if (todayKey() !== lastRenderedDay && data) render(); }, 30000);
+    })();
+  </script>
+</body>
+</html>
